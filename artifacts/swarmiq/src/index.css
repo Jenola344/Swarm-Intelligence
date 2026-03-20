@@ -82,6 +82,11 @@
   --radius: 0.5rem;
 }
 
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -89,8 +94,11 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     background-image: 
-      radial-gradient(circle at 15% 50%, rgba(0, 255, 159, 0.03), transparent 25%),
-      radial-gradient(circle at 85% 30%, rgba(112, 0, 255, 0.04), transparent 25%);
+      linear-gradient(rgba(0,255,159,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,159,0.018) 1px, transparent 1px),
+      radial-gradient(circle at 15% 50%, rgba(0, 255, 159, 0.04), transparent 30%),
+      radial-gradient(circle at 85% 30%, rgba(112, 0, 255, 0.05), transparent 30%);
+    background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
     background-attachment: fixed;
   }
 
