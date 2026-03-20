@@ -1,0 +1,25 @@
+packages:
+  "recharts": "For the trading price charts and portfolio visualization"
+  "framer-motion": "For fluid UI animations, page transitions, and neon glow effects"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+  "date-fns": "For formatting timestamps in chat and trade history"
+
+images:
+  - path: "artifacts/swarmiq/public/images/logo-icon.png"
+    description: "A neon green futuristic geometric ant or swarm logo icon on a transparent background, cyberpunk style"
+    aspect_ratio: "1:1"
+  - path: "artifacts/swarmiq/public/images/hero-glow.png"
+    description: "Abstract dark background with intense neon green and purple cyber-grid glowing lines and particles"
+    aspect_ratio: "16:9"
+  - path: "artifacts/swarmiq/public/images/badge-alpha.png"
+    description: "A digital cyberpunk achievement badge, glowing neon green and purple, metallic texture, hexagon shape"
+    aspect_ratio: "1:1"
+  - path: "artifacts/swarmiq/public/images/badge-pro.png"
+    description: "A digital cyberpunk achievement badge, glowing neon blue, metallic texture, diamond shape"
+    aspect_ratio: "1:1"
+
+notes:
+  - "Assuming @workspace/api-client-react exports hooks properly based on the provided api.ts"
+  - "Assuming standard shadcn/ui components exist in src/components/ui/ (Button, Card, Input, Badge, Table, etc.)"
+  - "The app defaults to dark mode with a cyberpunk neon green aesthetic"

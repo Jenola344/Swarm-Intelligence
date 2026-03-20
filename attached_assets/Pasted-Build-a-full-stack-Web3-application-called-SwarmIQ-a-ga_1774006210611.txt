@@ -1,0 +1,354 @@
+Build a full-stack Web3 application called SwarmIQ — a gamified AI-powered crypto trading and token swap assistant.
+
+🎯 PRODUCT GOAL
+
+SwarmIQ should allow users to:
+
+Swap tokens بسهولة
+
+Get AI-powered trading insights
+
+Execute trades
+
+Earn XP and rewards
+
+Interact via a chat-based interface
+
+The app must feel like a combination of:
+
+Chat-based AI assistant
+
+Trading dashboard
+
+Gamified experience
+
+🎨 UI/UX REQUIREMENTS (VERY IMPORTANT)
+Design Style:
+
+Dark mode (default)
+
+Futuristic + minimal + clean
+
+Inspiration:
+
+ChatGPT-style chat UI
+
+Modern crypto apps (clean dashboards)
+
+Color Theme:
+
+Primary: Neon Green (#00FF9F)
+
+Background: Deep Black / Dark Gray
+
+Accent: Purple / Blue glow
+
+Text: White / Light gray
+
+Typography:
+
+Clean sans-serif (Inter or similar)
+
+Layout Structure:
+1. Sidebar (Left)
+
+Logo: SwarmIQ 🐜
+
+Menu:
+
+Dashboard
+
+AI Chat
+
+Swap
+
+Trade
+
+Leaderboard
+
+Profile
+
+2. Main Panel
+🏠 Dashboard Page
+
+Include:
+
+Portfolio balance
+
+Token holdings
+
+AI Insight Card:
+
+“ETH is trending up +5%”
+
+XP Progress Bar
+
+Quick Actions:
+
+Swap
+
+Ask AI
+
+Trade
+
+💬 AI Chat Page (CORE FEATURE)
+
+Build a chat interface like ChatGPT.
+
+User can type:
+
+“Swap 50 USDT to ETH”
+
+“What should I buy?”
+
+“Is now a good time to trade?”
+
+AI should:
+
+Parse intent
+
+Respond with:
+
+Insight
+
+Risk level (Low/Medium/High)
+
+Confidence %
+
+Show action buttons:
+
+“Execute Swap”
+
+“View Trade”
+
+🔄 Swap Page
+
+Include:
+
+Token selector (Token A → Token B)
+
+Amount input
+
+Slippage setting
+
+“Get Quote” button
+
+“Swap” button
+
+Display:
+
+Estimated output
+
+Gas fee
+
+Price impact
+
+📈 Trade Page
+
+Include:
+
+Chart (use simple chart library)
+
+Buy / Sell buttons
+
+AI signal overlay:
+
+“Bullish trend”
+
+“High volatility”
+
+🎮 Gamification Page
+
+Include:
+
+XP points
+
+Levels (Beginner → Pro → Alpha)
+
+Badges:
+
+Dip Hunter
+
+Smart Swapper
+
+Leaderboard:
+
+Rank users by XP and profit
+
+👤 Profile Page
+
+Wallet address
+
+XP stats
+
+Trade history
+
+Earned badges
+
+⚙️ FUNCTIONAL REQUIREMENTS
+🔐 Wallet Integration
+
+Integrate:
+
+MetaMask
+
+WalletConnect
+
+Allow:
+
+Connect wallet
+
+Sign transactions
+
+🔄 Swap Integration
+
+Use:
+
+1inch API (preferred)
+
+Features:
+
+Fetch swap quotes
+
+Execute swaps
+
+Handle token approvals
+
+📊 Market Data
+
+Use:
+
+CoinGecko API
+
+Display:
+
+Token prices
+
+Trends
+
+Market changes
+
+🧠 AI ENGINE
+
+Implement a hybrid system:
+
+1. Rule-based logic:
+
+If price ↑ > 5% → bullish
+
+If price ↓ > 5% → bearish
+
+If volatility high → warn user
+
+2. AI Chat (LLM)
+
+Interpret user messages
+
+Generate explanations
+
+Suggest actions
+
+🎮 GAMIFICATION SYSTEM
+
+Implement:
+
+XP Rules:
+
+Swap = +10 XP
+
+Trade = +20 XP
+
+Profitable trade = +50 XP
+
+Badges:
+
+Award based on actions
+
+Leaderboard:
+
+Rank users by:
+
+XP
+
+Profit %
+
+🧪 Simulation Mode (IMPORTANT)
+
+Allow users to:
+
+Trade with fake balance
+
+Practice safely
+
+Maintain separate leaderboard
+
+🧱 TECH STACK
+Frontend:
+
+React / Next.js
+
+TailwindCSS
+
+Backend:
+
+Node.js (Express or Next API routes)
+
+Web3:
+
+ethers.js
+
+APIs:
+
+1inch (swap)
+
+CoinGecko (market data)
+
+Database:
+
+Use simple DB (SQLite or Firebase)
+
+Store:
+
+Users
+
+XP
+
+Trades
+
+Badges
+
+🔐 SECURITY
+
+Validate all inputs
+
+Confirm transactions before execution
+
+Handle errors gracefully
+
+🚀 DEPLOYMENT
+
+Make app runnable instantly on Replit
+
+Include environment variables setup
+
+Add README with setup instructions
+
+🧠 EXTRA FEATURES (IF POSSIBLE)
+
+Notifications:
+
+“Good time to trade”
+
+Gas optimization suggestions
+
+Trade history analytics
+
+🎯 FINAL REQUIREMENT
+
+The app must:
+
+Be fully functional (not just UI)
+
+Be clean and responsive
+
+Have working swap + AI + gamification loop

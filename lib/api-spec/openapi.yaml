@@ -1,15 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SwarmIQ API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: openai
+    description: OpenAI AI chat operations
+  - name: market
+    description: Market data operations
+  - name: swap
+    description: Token swap operations
+  - name: gamification
+    description: XP and gamification operations
+  - name: trades
+    description: Trade operations
+  - name: user
+    description: User operations
 paths:
   /healthz:
     get:
@@ -24,6 +35,324 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOpenaiConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOpenaiMessageBody"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  /market/prices:
+    get:
+      operationId: getMarketPrices
+      tags: [market]
+      summary: Get current market prices for popular tokens
+      responses:
+        "200":
+          description: Market price data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TokenPrice"
+
+  /market/token/{symbol}:
+    get:
+      operationId: getTokenPrice
+      tags: [market]
+      summary: Get price for a specific token
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token price
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPrice"
+
+  /swap/quote:
+    post:
+      operationId: getSwapQuote
+      tags: [swap]
+      summary: Get a swap quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwapQuoteRequest"
+      responses:
+        "200":
+          description: Swap quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapQuote"
+
+  /swap/execute:
+    post:
+      operationId: executeSwap
+      tags: [swap]
+      summary: Execute a token swap (simulation mode)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecuteSwapRequest"
+      responses:
+        "200":
+          description: Swap result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapResult"
+
+  /user/profile:
+    get:
+      operationId: getUserProfile
+      tags: [user]
+      summary: Get or create user profile
+      parameters:
+        - name: walletAddress
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    post:
+      operationId: upsertUserProfile
+      tags: [user]
+      summary: Create or update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertUserProfileBody"
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /gamification/xp:
+    post:
+      operationId: awardXp
+      tags: [gamification]
+      summary: Award XP to a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AwardXpBody"
+      responses:
+        "200":
+          description: Updated XP
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/XpResult"
+
+  /gamification/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [gamification]
+      summary: Get leaderboard
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /gamification/badges:
+    get:
+      operationId: getUserBadges
+      tags: [gamification]
+      summary: Get badges for a user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User badges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Badge"
+
+  /trades:
+    get:
+      operationId: getTrades
+      tags: [trades]
+      summary: Get trade history for a user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trade history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trade"
+    post:
+      operationId: createTrade
+      tags: [trades]
+      summary: Create a simulated trade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTradeBody"
+      responses:
+        "201":
+          description: Created trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +363,386 @@ components:
       required:
         - status
 
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    CreateOpenaiConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    SendOpenaiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    TokenPrice:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        change24h:
+          type: number
+        volume24h:
+          type: number
+        marketCap:
+          type: number
+        signal:
+          type: string
+          enum: [bullish, bearish, neutral]
+      required:
+        - symbol
+        - name
+        - price
+        - change24h
+        - signal
+
+    SwapQuoteRequest:
+      type: object
+      properties:
+        fromToken:
+          type: string
+        toToken:
+          type: string
+        amount:
+          type: number
+        slippage:
+          type: number
+      required:
+        - fromToken
+        - toToken
+        - amount
+
+    SwapQuote:
+      type: object
+      properties:
+        fromToken:
+          type: string
+        toToken:
+          type: string
+        fromAmount:
+          type: number
+        toAmount:
+          type: number
+        estimatedOutput:
+          type: number
+        priceImpact:
+          type: number
+        gasFee:
+          type: number
+        rate:
+          type: number
+      required:
+        - fromToken
+        - toToken
+        - fromAmount
+        - toAmount
+        - estimatedOutput
+        - priceImpact
+        - gasFee
+        - rate
+
+    ExecuteSwapRequest:
+      type: object
+      properties:
+        userId:
+          type: integer
+        fromToken:
+          type: string
+        toToken:
+          type: string
+        amount:
+          type: number
+        simulation:
+          type: boolean
+      required:
+        - userId
+        - fromToken
+        - toToken
+        - amount
+
+    SwapResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        txHash:
+          type: string
+        fromToken:
+          type: string
+        toToken:
+          type: string
+        fromAmount:
+          type: number
+        toAmount:
+          type: number
+        xpEarned:
+          type: integer
+        message:
+          type: string
+      required:
+        - success
+        - fromToken
+        - toToken
+        - fromAmount
+        - toAmount
+        - xpEarned
+        - message
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        walletAddress:
+          type: string
+        username:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        levelName:
+          type: string
+        simulationBalance:
+          type: number
+        totalProfitPercent:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - xp
+        - level
+        - levelName
+        - simulationBalance
+
+    UpsertUserProfileBody:
+      type: object
+      properties:
+        walletAddress:
+          type: string
+        username:
+          type: string
+      required: []
+
+    AwardXpBody:
+      type: object
+      properties:
+        userId:
+          type: integer
+        action:
+          type: string
+          enum: [swap, trade, profitable_trade, login]
+        amount:
+          type: integer
+      required:
+        - userId
+        - action
+
+    XpResult:
+      type: object
+      properties:
+        userId:
+          type: integer
+        xp:
+          type: integer
+        level:
+          type: integer
+        levelName:
+          type: string
+        xpEarned:
+          type: integer
+        badgeAwarded:
+          type: string
+          nullable: true
+      required:
+        - userId
+        - xp
+        - level
+        - levelName
+        - xpEarned
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        walletAddress:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        levelName:
+          type: string
+        totalProfitPercent:
+          type: number
+      required:
+        - rank
+        - userId
+        - xp
+        - level
+        - levelName
+
+    Badge:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        earnedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - description
+        - icon
+        - earnedAt
+
+    Trade:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [buy, sell, swap]
+        fromToken:
+          type: string
+        toToken:
+          type: string
+        fromAmount:
+          type: number
+        toAmount:
+          type: number
+        priceAtTrade:
+          type: number
+        profitLoss:
+          type: number
+        simulation:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - type
+        - fromToken
+        - toToken
+        - fromAmount
+        - toAmount
+        - simulation
+        - createdAt
+
+    CreateTradeBody:
+      type: object
+      properties:
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [buy, sell, swap]
+        fromToken:
+          type: string
+        toToken:
+          type: string
+        fromAmount:
+          type: number
+        toAmount:
+          type: number
+        priceAtTrade:
+          type: number
+        simulation:
+          type: boolean
+      required:
+        - userId
+        - type
+        - fromToken
+        - toToken
+        - fromAmount
+        - toAmount
+        - simulation
