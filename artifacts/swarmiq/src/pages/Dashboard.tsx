@@ -99,7 +99,7 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {isProfileLoading ? (
+              {false ? (
                 <Skeleton className="h-12 w-48 mb-4" />
               ) : (
                 <div className="flex items-end gap-4 mb-5">
