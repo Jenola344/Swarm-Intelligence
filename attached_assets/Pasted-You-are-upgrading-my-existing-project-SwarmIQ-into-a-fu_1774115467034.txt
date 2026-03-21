@@ -1,0 +1,156 @@
+You are upgrading my existing project “SwarmIQ” into a fully functional Web3 application that uses real APIs, real blockchain interaction (mainnet-ready), and real user data.
+Do NOT generate mock data or placeholder logic. Everything must be connected and working.
+
+🔐 1. AUTHENTICATION SYSTEM (REAL BACKEND)
+
+Implement a complete authentication system.
+
+Requirements:
+Email + password signup/login
+Hash passwords using bcrypt
+Use JWT for authentication
+Store users in database (SQLite or PostgreSQL)
+Database Schema:
+Users:
+- id
+- email
+- password_hash
+- username
+- profile_picture_url
+- xp (default 0)
+- created_at
+Features:
+Register endpoint /auth/register
+Login endpoint /auth/login
+Protected routes (dashboard requires auth)
+Persist login session
+🖼️ 2. PROFILE SYSTEM (REAL IMAGE UPLOAD)
+Requirements:
+Upload profile picture
+Use Cloudinary or local storage
+Store image URL in database
+UI:
+Profile page shows avatar
+Allow update/change
+🔗 3. BLOCKCHAIN CONNECTION (ALCHEMY)
+Requirements:
+Use Alchemy RPC
+Connect to Ethereum mainnet (configurable)
+Setup:
+Use ethers.js provider
+Load RPC URL from environment variables
+Example:
+Initialize provider
+Connect wallet via WalletConnect
+👛 4. WALLET INTEGRATION (REAL)
+Use:
+WalletConnect
+Features:
+Connect wallet
+Display wallet address
+Store wallet address in frontend state (NOT backend)
+💰 5. TOKEN BALANCE (REAL DATA)
+Use:
+ethers.js + ERC20 contract calls
+Requirements:
+Fetch ETH balance
+Fetch ERC20 token balances
+Display in dashboard
+💸 6. SEND CRYPTO (REAL TRANSACTION)
+Requirements:
+Input:
+recipient address
+amount
+Use signer to send transaction
+Must:
+Validate address
+Show confirmation before sending
+Show transaction hash after success
+Handle errors
+🔄 7. SWAP INTEGRATION (1INCH — REAL)
+Use:
+1inch API
+Flow:
+User selects tokens
+Fetch quote from 1inch
+Display:
+output amount
+gas fee
+User confirms
+Execute swap transaction using returned tx data
+Requirements:
+Use correct chain ID (Ethereum mainnet = 1)
+Handle token approvals
+Add slippage control
+Show loading + error states
+📊 8. MARKET DATA (REAL-TIME)
+Use:
+CoinGecko API
+Requirements:
+Fetch token prices
+Fetch 24h change
+Display in dashboard + AI
+🧠 9. AI ENGINE (REAL + STRUCTURED)
+Use:
+OpenAI API
+Responsibilities:
+Parse user intent (swap, send, trade)
+Generate structured insights
+Response format (STRICT):
+{
+  "insight": "ETH is trending upward",
+  "risk": "Medium",
+  "confidence": 75,
+  "action": "Consider small buy position"
+}
+Do NOT:
+Return random text
+Always base responses on CoinGecko data
+🎮 10. XP SYSTEM (REAL DATABASE)
+Rules:
+Swap = +10 XP
+Send = +5 XP
+Trade = +20 XP
+Requirements:
+Update XP after each action
+Store in database
+Reflect instantly in UI
+🏊 11. LEADERPOOL (LIVE DATA)
+Requirements:
+Fetch all users from database
+Sort by XP
+UI:
+Each user = profile picture
+Position based on XP
+Size based on XP
+Logic:
+size = 40 + (xp / 50)
+positionY = 100 - (xp / maxXP * 100)
+Add:
+Floating animation
+Hover tooltip (username + XP)
+🔒 12. SECURITY RULES (MANDATORY)
+MUST:
+Never store private keys
+All transactions signed by user wallet
+Validate inputs
+Handle API errors properly
+🧪 13. FINAL TESTING REQUIREMENTS
+The app is ONLY complete if ALL of these work:
+
+✔ User can register/login
+✔ Wallet connects successfully
+✔ User sees real token balances
+✔ User can send crypto (real transaction)
+✔ Swap executes on-chain via 1inch
+✔ XP updates after actions
+✔ LeaderPool updates dynamically
+
+If any of these fail:
+Debug and fix before continuing
+Do NOT leave placeholder logic
+🚀 FINAL INSTRUCTION
+Ensure everything is connected end-to-end
+Replace all mock data with real API calls
+Test each feature thoroughly
+Output a working, production-ready MVP

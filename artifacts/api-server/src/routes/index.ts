@@ -6,9 +6,11 @@ import swapRouter from "./swap";
 import userRouter from "./user";
 import gamificationRouter from "./gamification";
 import tradesRouter from "./trades";
+import authRouter from "./auth";
 
 const router: IRouter = Router();
 
+router.use(authRouter);
 router.use(healthRouter);
 router.use(openaiRouter);
 router.use(marketRouter);

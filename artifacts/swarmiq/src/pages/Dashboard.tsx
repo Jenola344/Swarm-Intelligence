@@ -4,10 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { useGetMarketPrices, useGetUserProfile } from "@workspace/api-client-react";
+import { useGetMarketPrices } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const MOCK_TOKENS = [
   { symbol: "BTC",  price: 67834.12, change24h: 2.4,  signal: "bullish" },
@@ -51,13 +52,13 @@ function AnimatedDollar({ value }: { value: number }) {
 }
 
 export default function Dashboard() {
-  const { data: profile, isLoading: isProfileLoading } = useGetUserProfile({ walletAddress: "0x8F...3a9B" });
+  const { user } = useAuth();
   const { data: markets, isLoading: isMarketsLoading } = useGetMarketPrices();
   const displayTokens = markets?.slice(0, 4) ?? MOCK_TOKENS;
-  const balance = profile?.simulationBalance ?? 10247.35;
-  const xp = profile?.xp ?? 0;
-  const levelName = profile?.levelName ?? "Beginner";
-  const profit = profile?.totalProfitPercent ?? 2.47;
+  const balance = user?.simulationBalance ?? 10000;
+  const xp = user?.xp ?? 0;
+  const levelName = user?.levelName ?? "Beginner";
+  const profit = user?.totalProfitPercent ?? 0;
 
   return (
     <motion.div

@@ -24,13 +24,16 @@ SwarmIQ is a full-stack Web3 application — a gamified AI-powered crypto tradin
 ## Features
 
 - **Dashboard**: Portfolio balance, live token prices, AI signal card, XP progress
-- **AI Chat**: GPT-5.2 powered trading assistant with SSE streaming responses
-- **Swap**: Token swap interface with quote fetching and simulation
-- **Trade**: Price chart with recharts, buy/sell execution, AI signal overlay
-- **Leaderboard**: Global XP and profit rankings
-- **Profile**: Wallet, XP stats, trade history, badges
-- **Gamification**: XP system (Beginner → Pro → Alpha), badges for achievements
-- **Simulation Mode**: Practice trading with fake balance, no real assets
+- **AI Chat**: GPT-5.2 powered trading assistant with SSE streaming responses, structured Signal/Risk/Confidence badges
+- **Swap**: Token swap with token selector, slippage controls, quote simulation
+- **Trade**: Price chart with Recharts, buy/sell execution, AI signal overlay
+- **Leaderboard**: Global XP/profit rankings with podium, XP bars, live DB data
+- **LeaderPool**: Floating animated bubble visualization — each user is a bubble sized/colored by XP
+- **Profile**: Avatar upload (base64), username edit, wallet connection, send ETH, badges, trade history
+- **Auth**: Email/password with bcryptjs hashing, JWT tokens (30-day), protected routes
+- **MetaMask Wallet**: ethers.js BrowserProvider, real ETH balance, auto-reconnect, send ETH
+- **Gamification**: XP system (Beginner 0-199 → Pro 200-399 → Alpha 400+ XP), badges
+- **Simulation Mode**: Practice trading with $10k fake balance, no real assets
 
 ## Structure
 
