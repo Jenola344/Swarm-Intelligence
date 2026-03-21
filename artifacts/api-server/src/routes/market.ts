@@ -2,145 +2,147 @@ import { Router, type IRouter } from "express";
 
 const router: IRouter = Router();
 
-const COINGECKO_IDS: Record<string, string> = {
-  ETH: "ethereum",
-  BTC: "bitcoin",
-  USDT: "tether",
-  BNB: "binancecoin",
-  SOL: "solana",
-  MATIC: "matic-network",
+export const COINGECKO_IDS: Record<string, string> = {
+  ETH:  "ethereum",
+  BTC:  "bitcoin",
+  SOL:  "solana",
+  BNB:  "binancecoin",
   AVAX: "avalanche-2",
   LINK: "chainlink",
-  UNI: "uniswap",
+  UNI:  "uniswap",
   AAVE: "aave",
+  MATIC:"matic-network",
+  USDT: "tether",
 };
 
-const TOKEN_NAMES: Record<string, string> = {
-  ETH: "Ethereum",
-  BTC: "Bitcoin",
-  USDT: "Tether",
-  BNB: "BNB",
-  SOL: "Solana",
-  MATIC: "Polygon",
+export const TOKEN_NAMES: Record<string, string> = {
+  ETH:  "Ethereum",
+  BTC:  "Bitcoin",
+  SOL:  "Solana",
+  BNB:  "BNB",
   AVAX: "Avalanche",
   LINK: "Chainlink",
-  UNI: "Uniswap",
+  UNI:  "Uniswap",
   AAVE: "Aave",
+  MATIC:"Polygon",
+  USDT: "Tether",
 };
 
-function getSignal(change24h: number): "bullish" | "bearish" | "neutral" {
-  if (change24h > 3) return "bullish";
-  if (change24h < -3) return "bearish";
+const FALLBACK_PRICES: Record<string, { price: number; change24h: number }> = {
+  ETH:  { price: 3247.82,  change24h: 5.2  },
+  BTC:  { price: 67834.12, change24h: 2.8  },
+  SOL:  { price: 178.34,   change24h: 8.7  },
+  BNB:  { price: 412.56,   change24h: -1.3 },
+  AVAX: { price: 38.92,    change24h: 4.5  },
+  LINK: { price: 18.45,    change24h: 3.2  },
+  UNI:  { price: 11.23,    change24h: -0.8 },
+  AAVE: { price: 124.67,   change24h: 6.1  },
+  MATIC:{ price: 0.8734,   change24h: -2.1 },
+  USDT: { price: 1.0,      change24h: 0.01 },
+};
+
+export function getSignal(change24h: number): "bullish" | "bearish" | "neutral" {
+  if (change24h > 5) return "bullish";
+  if (change24h < -5) return "bearish";
   return "neutral";
 }
 
-async function fetchCoinGeckoPrice(coinId: string): Promise<{
-  usd: number;
-  usd_24h_change: number;
-  usd_24h_vol: number;
-  usd_market_cap: number;
-} | null> {
-  try {
-    const url = `https://api.coingecko.com/api/v3/simple/price?ids=${coinId}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`;
-    const response = await fetch(url, {
-      headers: { "Accept": "application/json" },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) return null;
-    const data = await response.json() as Record<string, {
-      usd: number;
-      usd_24h_change: number;
-      usd_24h_vol: number;
-      usd_market_cap: number;
-    }>;
-    return data[coinId] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const FALLBACK_PRICES: Record<string, { price: number; change24h: number }> = {
-  ETH: { price: 3247.82, change24h: 5.2 },
-  BTC: { price: 67834.12, change24h: 2.8 },
-  USDT: { price: 1.0, change24h: 0.01 },
-  BNB: { price: 412.56, change24h: -1.3 },
-  SOL: { price: 178.34, change24h: 8.7 },
-  MATIC: { price: 0.8734, change24h: -2.1 },
-  AVAX: { price: 38.92, change24h: 4.5 },
-  LINK: { price: 18.45, change24h: 3.2 },
-  UNI: { price: 11.23, change24h: -0.8 },
-  AAVE: { price: 124.67, change24h: 6.1 },
+// ── Server-side cache (30-second TTL) ──────────────────────────────────────
+type CacheEntry = {
+  data: MarketToken[];
+  fetchedAt: number;
+  isLive: boolean;
 };
 
-router.get("/market/prices", async (_req, res) => {
-  const symbols = Object.keys(COINGECKO_IDS);
-  const coinIds = Object.values(COINGECKO_IDS).join(",");
+export type MarketToken = {
+  symbol: string;
+  name: string;
+  price: number;
+  change24h: number;
+  volume24h: number;
+  marketCap: number;
+  signal: "bullish" | "bearish" | "neutral";
+};
 
-  let liveData: Record<string, {
-    usd: number;
-    usd_24h_change: number;
-    usd_24h_vol: number;
-    usd_market_cap: number;
-  }> = {};
+let cache: CacheEntry | null = null;
+const CACHE_TTL_MS = 30_000;
+
+async function fetchAllPrices(): Promise<CacheEntry> {
+  const coinIds = Object.values(COINGECKO_IDS).join(",");
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${coinIds}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`;
+
+  let rawData: Record<string, { usd: number; usd_24h_change: number; usd_24h_vol: number; usd_market_cap: number }> = {};
+  let isLive = false;
 
   try {
-    const url = `https://api.coingecko.com/api/v3/simple/price?ids=${coinIds}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`;
-    const response = await fetch(url, {
-      headers: { "Accept": "application/json" },
+    const res = await fetch(url, {
+      headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(6000),
     });
-    if (response.ok) {
-      liveData = await response.json() as typeof liveData;
+    if (res.ok) {
+      rawData = await res.json() as typeof rawData;
+      isLive = true;
     }
   } catch {
-    // use fallback
+    // fall through to fallback
   }
 
-  const prices = symbols.map((symbol) => {
-    const coinId = COINGECKO_IDS[symbol]!;
-    const live = liveData[coinId];
+  const data: MarketToken[] = Object.entries(COINGECKO_IDS).map(([symbol, coinId]) => {
+    const live = rawData[coinId];
     const fallback = FALLBACK_PRICES[symbol] ?? { price: 1.0, change24h: 0 };
-    const price = live?.usd ?? fallback.price;
+    const price     = live?.usd ?? fallback.price;
     const change24h = live?.usd_24h_change ?? fallback.change24h;
     return {
       symbol,
       name: TOKEN_NAMES[symbol] ?? symbol,
       price,
       change24h,
-      volume24h: live?.usd_24h_vol ?? 0,
-      marketCap: live?.usd_market_cap ?? 0,
+      volume24h:  live?.usd_24h_vol     ?? 0,
+      marketCap:  live?.usd_market_cap  ?? 0,
       signal: getSignal(change24h),
     };
   });
 
-  res.json(prices);
+  return { data, fetchedAt: Date.now(), isLive };
+}
+
+async function getCachedPrices(): Promise<CacheEntry> {
+  if (!cache || Date.now() - cache.fetchedAt > CACHE_TTL_MS) {
+    cache = await fetchAllPrices();
+  }
+  return cache;
+}
+
+// ── /api/market/prices  (existing, cached) ─────────────────────────────────
+router.get("/market/prices", async (_req, res) => {
+  const { data } = await getCachedPrices();
+  res.json(data);
 });
 
+// ── /api/market-data  (new format requested by user) ──────────────────────
+router.get("/market-data", async (_req, res) => {
+  const { data, fetchedAt, isLive } = await getCachedPrices();
+  const formatted: Record<string, { price: number; change24h: number; signal: string; name: string; volume24h: number; marketCap: number }> = {};
+  for (const t of data) {
+    formatted[t.name.toLowerCase().replace(/ /g, "-")] = {
+      price: t.price,
+      change24h: t.change24h,
+      signal: t.signal,
+      name: t.name,
+      volume24h: t.volume24h,
+      marketCap: t.marketCap,
+    };
+  }
+  res.json({ tokens: formatted, fetchedAt, isLive, refreshInMs: CACHE_TTL_MS });
+});
+
+// ── /api/market/token/:symbol  (single token, cached) ─────────────────────
 router.get("/market/token/:symbol", async (req, res) => {
   const symbol = req.params.symbol.toUpperCase();
-  const coinId = COINGECKO_IDS[symbol];
-  const fallback = FALLBACK_PRICES[symbol] ?? { price: 1.0, change24h: 0 };
-
-  let price = fallback.price;
-  let change24h = fallback.change24h;
-
-  if (coinId) {
-    const live = await fetchCoinGeckoPrice(coinId);
-    if (live) {
-      price = live.usd;
-      change24h = live.usd_24h_change;
-    }
-  }
-
-  res.json({
-    symbol,
-    name: TOKEN_NAMES[symbol] ?? symbol,
-    price,
-    change24h,
-    volume24h: 0,
-    marketCap: 0,
-    signal: getSignal(change24h),
-  });
+  const { data } = await getCachedPrices();
+  const token = data.find((t) => t.symbol === symbol);
+  if (!token) { res.status(404).json({ error: "Token not found" }); return; }
+  res.json(token);
 });
 
 export default router;

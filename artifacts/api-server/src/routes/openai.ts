@@ -7,6 +7,7 @@ import {
   SendOpenaiMessageBody,
 } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { getCachedPrices } from "./marketCache";
 
 const router: IRouter = Router();
 
@@ -49,8 +50,19 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
   const body = SendOpenaiMessageBody.parse(req.body);
 
   const existingMessages = await db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(messages.createdAt);
-
   await db.insert(messages).values({ conversationId: id, role: "user", content: body.content });
+
+  // ── Inject live market data into system prompt ──────────────────────────
+  let marketContext = "";
+  try {
+    const { data: prices, isLive } = await getCachedPrices();
+    const lines = prices.map((t) => {
+      const dir = t.change24h >= 0 ? "+" : "";
+      return `  ${t.symbol} (${t.name}): $${t.price.toLocaleString()} | 24h: ${dir}${t.change24h.toFixed(2)}% | Signal: ${t.signal.toUpperCase()}`;
+    }).join("\n");
+    const freshness = isLive ? "live CoinGecko data" : "recent cached data (CoinGecko unavailable)";
+    marketContext = `\n\nCURRENT MARKET DATA (${freshness}, updated every 30s):\n${lines}\n\nUSE THESE EXACT PRICES AND PERCENTAGES IN YOUR ANALYSIS. Do not fabricate numbers.`;
+  } catch { /* skip if unavailable */ }
 
   const systemPrompt = `You are SwarmIQ — a sharp, professional AI trading assistant embedded in a crypto trading terminal.
 
@@ -59,7 +71,7 @@ Your personality: Confident, data-driven, concise. Like a Bloomberg terminal mee
 RESPONSE FORMAT — always structure your responses like this:
 
 **Analysis**
-[1-3 sentences of sharp market analysis]
+[1-3 sentences of sharp market analysis using the real prices provided below]
 
 **Signal:** BULLISH 📈 / BEARISH 📉 / NEUTRAL ⚖️
 
@@ -68,18 +80,16 @@ RESPONSE FORMAT — always structure your responses like this:
 **Confidence:** XX%
 
 **Recommendation**
-[Clear, actionable advice in 1-2 sentences]
+[Clear, actionable advice in 1-2 sentences citing specific prices]
 
 ---
 
 GUIDELINES:
-- Be direct and confident. No hedging language like "might" or "could possibly".
-- Cite specific numbers when relevant (price levels, percentages, timeframes).
-- For swap requests: calculate approximate output amounts based on general market rates.
-- Risk levels: LOW = stable assets/small amounts, MEDIUM = volatile assets/moderate exposure, HIGH = leveraged/micro-cap/large position.
-- Confidence: base this on trend clarity and volume (60-95% range).
-- For greetings or off-topic questions: briefly redirect to trading topics.
-- Max 150 words total. Be dense with value.`;
+- Be direct and confident. Cite the EXACT prices and percentages from the market data below.
+- If change24h > 5%: bullish signal. If change24h < -5%: bearish signal. In between: neutral.
+- Risk levels: LOW = stable assets/small amounts, MEDIUM = volatile assets/moderate exposure, HIGH = leveraged/micro-cap.
+- Confidence: base this on trend clarity (60-95% range).
+- Max 180 words total.${marketContext}`;
 
   const chatMessages = [
     { role: "system" as const, content: systemPrompt },
