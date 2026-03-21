@@ -1,0 +1,190 @@
+CURRENT PRIORITY (WHAT YOU SHOULD BUILD NEXT)
+
+From everything you’ve done, focus on this order:
+
+🥇 1. Authentication (Users system)
+
+Without this:
+
+No profiles
+No leaderboard
+No XP tracking
+
+👉 Build this FIRST
+
+🥈 2. Wallet + Send/Receive
+
+This makes it feel like a real crypto app
+
+🥉 3. Make Swap Fully Functional
+
+(Not just UI—real transactions)
+
+🏅 4. Gamification (LeaderPool)
+
+This is your viral feature
+
+🧱 CLEAN DEVELOPMENT PLAN
+🔐 STEP 1 — AUTH SYSTEM (DO THIS NOW)
+What you need:
+Register
+Login
+Store users
+Sessions
+🔥 Prompt to use in Replit
+Upgrade my SwarmIQ app by adding a complete authentication system.
+
+Requirements:
+- Create register and login pages
+- Use email and password
+- Hash passwords using bcrypt
+- Store users in database (SQLite)
+
+Database schema:
+Users:
+- id
+- email
+- password_hash
+- username
+- profile_picture_url
+- xp (default 0)
+
+Features:
+- JWT authentication
+- Persist login session
+- Protect dashboard routes (only logged-in users)
+
+Frontend:
+- Simple clean forms
+- Show error messages
+- Redirect after login
+
+Do not break existing UI. Integrate into current structure.
+🖼️ STEP 2 — PROFILE + IMAGE UPLOAD
+Add profile system to SwarmIQ.
+
+Features:
+- Profile page
+- Upload profile picture
+- Store image using Cloudinary (or local storage if simpler)
+- Display circular avatar across app (chat, leaderboard)
+
+Update database:
+- profile_picture_url
+
+Ensure upload works and preview is shown before saving.
+💸 STEP 3 — WALLET + SEND/RECEIVE
+Integrate Web3 wallet system into SwarmIQ.
+
+Requirements:
+- Connect MetaMask
+- Display wallet address
+- Fetch token balance (ETH or CELO)
+
+Send:
+- Input recipient address + amount
+- Send using ethers.js
+- Show confirmation modal
+
+Receive:
+- Show wallet address
+- Generate QR code
+
+Ensure proper error handling and transaction feedback.
+🔄 STEP 4 — REAL SWAP INTEGRATION
+Make the swap feature fully functional using 1inch API.
+
+Flow:
+- Select token pair
+- Fetch quote
+- Display output, gas fee, price impact
+- Execute transaction via wallet
+
+Add:
+- Slippage control
+- Loading states
+- Error handling
+
+Ensure swaps actually execute on-chain.
+🎮 STEP 5 — LEADERPOOL (YOUR SIGNATURE FEATURE)
+
+This is where you stand out.
+
+Build a visual leaderboard called "LeaderPool".
+
+UI:
+- Full screen pool container
+- Each user = circular avatar
+
+Behavior:
+- Higher XP = bigger avatar
+- Higher XP = higher vertical position
+
+Logic:
+size = 40 + (xp / 50)
+positionY = 100 - (xp / maxXP * 100)
+
+Add:
+- Floating animation (like water)
+- Smooth transitions
+- Hover: show username + XP
+
+Fetch users from database and render dynamically.
+🧠 STEP 6 — CONNECT XP SYSTEM
+Implement XP tracking system.
+
+Rules:
+- Swap = +10 XP
+- Send = +5 XP
+- Trade = +20 XP
+
+Update database after each action.
+
+Ensure:
+- XP updates instantly in UI
+- Leaderboard reflects changes in real-time
+🧪 TESTING CHECKLIST (DON’T SKIP)
+
+After each step, test:
+
+Can user register/login?
+Does session persist?
+Can wallet connect?
+Can you send a transaction?
+Does swap actually work?
+Does XP increase?
+Does LeaderPool update visually?
+⚠️ REAL TALK (IMPORTANT)
+
+At this stage, your biggest risks are:
+
+❌ AI generating fake/dummy features
+❌ UI working but backend broken
+❌ Transactions failing silently
+
+👉 So always ask Replit:
+
+“Test this and fix all errors”
+“Ensure this is fully functional, not mock”
+🔥 PRO MOVE (THIS WILL HELP YOU A LOT)
+
+After each feature, run:
+
+“Explain how this works and show me where the logic is implemented”
+
+This helps you:
+
+Understand your own app
+Debug faster
+Improve it later
+🚀 WHERE YOU’RE HEADED
+
+Once these are done, you’ll have:
+
+✅ Real users
+✅ Real wallet interactions
+✅ Real swaps
+✅ Gamified system
+✅ Unique UI (LeaderPool)
+
+👉 That’s already startup-level MVP

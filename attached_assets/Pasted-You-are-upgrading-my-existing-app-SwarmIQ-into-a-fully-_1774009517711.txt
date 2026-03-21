@@ -1,0 +1,294 @@
+You are upgrading my existing app “SwarmIQ” into a fully functional production-ready Web3 app.
+Do NOT redesign everything from scratch. Improve and extend the current codebase.
+
+🔐 1. USER AUTHENTICATION SYSTEM
+
+Implement full authentication system:
+
+Requirements:
+
+Email + Password signup/login
+
+Store users in database
+
+Hash passwords securely (bcrypt)
+
+Database schema:
+Users:
+- id
+- email
+- password_hash
+- username
+- profile_picture_url
+- xp (default 0)
+- created_at
+Features:
+
+Register page
+
+Login page
+
+Persist session (JWT or cookies)
+
+Protect routes (dashboard requires login)
+
+🖼️ 2. PROFILE PICTURE SYSTEM
+
+Allow users to upload profile pictures.
+
+Requirements:
+
+Upload image file
+
+Store using:
+
+Local storage OR cloud (Cloudinary preferred)
+
+Save image URL in database
+
+UI:
+
+Profile page:
+
+Circular avatar
+
+Upload/change button
+
+💸 3. CRYPTO WALLET SYSTEM (SEND & RECEIVE)
+
+IMPORTANT: Do NOT build a centralized wallet.
+
+Instead:
+
+Use non-custodial approach:
+
+Integrate:
+
+MetaMask
+
+WalletConnect
+
+Features:
+
+Connect wallet
+
+Display wallet address
+
+Show token balances
+
+SEND FLOW:
+
+Input:
+
+recipient address
+
+amount
+
+Use ethers.js to:
+
+send transaction
+
+Show:
+
+confirmation modal
+
+success/failure
+
+RECEIVE FLOW:
+
+Display:
+
+wallet address
+
+QR code
+
+🔄 4. SWAP (MAKE IT ACTUALLY WORK)
+
+Use 1inch API integration.
+
+Flow:
+
+User selects tokens
+
+Fetch quote from 1inch
+
+Display:
+
+expected output
+
+gas fee
+
+User confirms
+
+Execute transaction
+
+Add:
+
+Slippage control
+
+Error handling
+
+🧠 5. AI ENGINE (IMPROVE CURRENT)
+
+Do NOT make random suggestions.
+
+Implement rule-based logic:
+
+IF:
+
+price_change_24h > 5% → bullish
+
+price_change_24h < -5% → bearish
+
+AI Response Format:
+
+Return structured JSON:
+
+{
+  "insight": "ETH is trending upward",
+  "risk": "Medium",
+  "confidence": 72,
+  "action": "Consider buying small position"
+}
+🎮 6. GAMIFICATION SYSTEM (XP + BADGES)
+XP rules:
+
+Swap = +10 XP
+
+Trade = +20 XP
+
+Send crypto = +5 XP
+
+Profitable trade = +50 XP
+
+Backend:
+
+Update XP after actions
+
+Store in DB
+
+🏊‍♂️ 7. LEADERPOOL (YOUR UNIQUE FEATURE 🔥)
+
+Build a visual leaderboard pool system
+
+UI Concept:
+
+Full-screen container = “pool”
+
+Each user = floating circle (profile picture)
+
+Behavior:
+
+Higher XP → bigger avatar
+
+Higher rank → higher vertical position
+
+Implementation:
+
+Use:
+
+CSS + absolute positioning OR canvas
+
+Logic:
+size = baseSize + (xp / 100)
+positionY = maxHeight - (xp * scaleFactor)
+Add:
+
+Smooth floating animation
+
+Hover:
+
+show username
+
+XP
+
+rank
+
+Bonus:
+
+Slight movement like water (floating effect)
+
+🧪 8. SIMULATION MODE
+Add toggle:
+
+“Real Mode” / “Practice Mode”
+
+Practice Mode:
+
+Fake balance (e.g. $10,000)
+
+No real transactions
+
+Still earn XP
+
+📊 9. TRADE HISTORY SYSTEM
+
+Store:
+
+token
+
+amount
+
+price
+
+timestamp
+
+profit/loss
+
+Display:
+
+table in profile
+
+🧱 10. CLEAN ARCHITECTURE
+
+Ensure:
+
+Backend:
+
+Routes:
+
+/auth
+
+/user
+
+/trade
+
+/swap
+
+Frontend:
+
+Components:
+
+Chat
+
+SwapBox
+
+LeaderPool
+
+ProfileCard
+
+⚠️ IMPORTANT RULES
+
+Do NOT break existing UI
+
+Fix errors before adding features
+
+Ensure everything is connected (no dummy UI)
+
+Test all flows
+
+🚀 FINAL GOAL
+
+The app must:
+
+Allow user registration/login
+
+Allow wallet connection
+
+Allow sending/receiving crypto
+
+Allow real token swaps
+
+Show working leaderboard pool
+
+Store real user data
